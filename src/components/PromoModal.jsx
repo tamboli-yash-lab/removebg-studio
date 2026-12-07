@@ -145,8 +145,9 @@ export default function PromoModal({ isOpen, onClose, onRedeemSuccess, quota }) 
           </button>
         </form>
 
-        <p className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
-          Need an unlimited code today? DM{' '}
+        <p className="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-relaxed text-slate-500">
+          🎄 Christmas Gift: Try code <strong className="font-semibold text-slate-800">XMAS24</strong>{' '}
+          or DM{' '}
           <a
             href="https://instagram.com/getyourpostermade"
             target="_blank"
@@ -156,7 +157,7 @@ export default function PromoModal({ isOpen, onClose, onRedeemSuccess, quota }) 
             <Instagram className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
             <span>@getyourpostermade</span>
           </a>{' '}
-          on Instagram.
+          on Instagram for 24h unlimited downloads.
         </p>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Sparkles, ExternalLink, Infinity as InfinityIcon } from 'lucide-react';
+import { Sparkles, ExternalLink, Infinity as InfinityIcon, Snowflake } from 'lucide-react';
 
-export default function Navbar({ quota, onLogoClick, onOpenPromo }) {
+export default function Navbar({ quota, onLogoClick, onOpenPromo, snowEnabled, onToggleSnow }) {
   const { remaining, limit, unlimited } = quota;
 
   return (
@@ -13,7 +13,7 @@ export default function Navbar({ quota, onLogoClick, onOpenPromo }) {
           className="group flex items-center gap-2.5 rounded-xl text-left transition hover:opacity-90"
           aria-label="RemoveBG Studio Home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 shadow-sm transition-transform group-hover:scale-105">
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 shadow-sm transition-transform group-hover:scale-105">
             <svg
               width="22"
               height="22"
@@ -27,6 +27,20 @@ export default function Navbar({ quota, onLogoClick, onOpenPromo }) {
               <rect x="19" y="4" width="13" height="13" rx="3" fill="#FFFFFF" fillOpacity="0.28" />
               <rect x="4" y="19" width="13" height="13" rx="3" fill="#FFFFFF" fillOpacity="0.28" />
             </svg>
+            {/* Minimalist festive Santa-hat accent */}
+            <svg
+              width="16"
+              height="14"
+              viewBox="0 0 16 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-1.5 -right-1.5 drop-shadow-xs"
+            >
+              <path d="M2 10C3.5 4.5 7.5 1.5 12.5 2.5C11 5.5 11.5 8 12.5 10H2Z" fill="#DC2626" />
+              <rect x="1.2" y="9.2" width="11.8" height="2.6" rx="1.3" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.6" />
+              <circle cx="13.2" cy="2.8" r="1.7" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.6" />
+            </svg>
           </span>
           <div className="flex flex-col">
             <span className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
@@ -38,7 +52,23 @@ export default function Navbar({ quota, onLogoClick, onOpenPromo }) {
           </div>
         </button>
 
-        <nav className="flex items-center gap-2.5 sm:gap-3" aria-label="Primary navigation">
+        <nav className="flex items-center gap-2 sm:gap-3" aria-label="Primary navigation">
+          <button
+            type="button"
+            onClick={onToggleSnow}
+            aria-pressed={snowEnabled}
+            aria-label={snowEnabled ? 'Turn falling snow off' : 'Turn falling snow on'}
+            title={snowEnabled ? 'Snowfall: On' : 'Snowfall: Off'}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full border p-2 text-xs font-semibold transition sm:px-3 sm:py-1.5 ${
+              snowEnabled
+                ? 'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100'
+                : 'border-slate-200 bg-white text-slate-400 hover:bg-slate-50 hover:text-slate-600'
+            }`}
+          >
+            <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden md:inline">Snow</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenPromo}

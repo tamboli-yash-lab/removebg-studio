@@ -27,7 +27,44 @@ const BG_SWATCHES = [
   { id: 'white', label: 'Pure White', value: '#FFFFFF' },
   { id: 'black', label: 'Studio Black', value: '#000000' },
   { id: 'blue', label: 'Soft Blue (ID)', value: '#DCEBFF' },
+  { id: 'crimson', label: 'Festive Crimson', value: '#991B1B' },
+  { id: 'evergreen', label: 'Pine Evergreen', value: '#064E3B' },
+  {
+    id: 'winter-frost',
+    label: 'Winter Frost',
+    value: 'linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 55%, #DBEAFE 100%)',
+    stops: [
+      [0, '#E0F2FE'],
+      [0.55, '#F8FAFC'],
+      [1, '#DBEAFE'],
+    ],
+  },
+  {
+    id: 'holiday-gold',
+    label: 'Holiday Gold',
+    value: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #F59E0B 100%)',
+    stops: [
+      [0, '#FEF3C7'],
+      [0.5, '#FDE68A'],
+      [1, '#F59E0B'],
+    ],
+  },
 ];
+
+function fillCanvasBackground(ctx, bgValue, x, y, w, h, fullWidth, fullHeight) {
+  if (bgValue === 'transparent') return;
+  const preset = BG_SWATCHES.find((s) => s.value === bgValue);
+  if (preset?.stops) {
+    const grad = ctx.createLinearGradient(0, 0, fullWidth, fullHeight);
+    for (const [offset, color] of preset.stops) {
+      grad.addColorStop(offset, color);
+    }
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = bgValue;
+  }
+  ctx.fillRect(x, y, w, h);
+}
 
 export default function CanvasEditor({
   originalImageUrl,
@@ -122,19 +159,13 @@ export default function CanvasEditor({
       ctx.beginPath();
       ctx.rect(splitX, 0, width - splitX, height);
       ctx.clip();
-      if (bgColor !== 'transparent') {
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(splitX, 0, width - splitX, height);
-      }
+      fillCanvasBackground(ctx, bgColor, splitX, 0, width - splitX, height, width, height);
       ctx.drawImage(temp, 0, 0);
       ctx.restore();
       return;
     }
 
-    if (bgColor !== 'transparent') {
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, width, height);
-    }
+    fillCanvasBackground(ctx, bgColor, 0, 0, width, height, width, height);
     ctx.drawImage(temp, 0, 0);
   }, [bgColor, isComparing, splitPercent, splitView]);
 
@@ -424,10 +455,7 @@ export default function CanvasEditor({
     exportCanvas.height = h;
     const exCtx = exportCanvas.getContext('2d');
 
-    if (bgColor !== 'transparent') {
-      exCtx.fillStyle = bgColor;
-      exCtx.fillRect(0, 0, w, h);
-    }
+    fillCanvasBackground(exCtx, bgColor, 0, 0, w, h, w, h);
     exCtx.drawImage(fgCanvas, 0, 0);
 
     exportCanvas.toBlob((blob) => {
@@ -792,7 +820,7 @@ export default function CanvasEditor({
                         swatch.value === 'transparent' ? 'checkerboard-bg-sm' : ''
                       }`}
                       style={
-                        swatch.value !== 'transparent' ? { backgroundColor: swatch.value } : undefined
+                        swatch.value !== 'transparent' ? { background: swatch.value } : undefined
                       }
                       aria-hidden="true"
                     />

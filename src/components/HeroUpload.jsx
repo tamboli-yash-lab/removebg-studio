@@ -72,9 +72,14 @@ export default function HeroUpload({ onFileSelect, onSampleSelect, errorMessage 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column */}
           <div className="lg:col-span-6">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-700">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>100% Private Browser AI • Zero Watermarks</span>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/90 bg-white/80 px-3.5 py-1 text-xs font-semibold text-slate-800 shadow-xs backdrop-blur-md">
+                <span>❄️ Holiday Edition • Free Christmas Cutouts &amp; Cards</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>100% Private Browser AI</span>
+              </div>
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-[1.12]">
@@ -105,7 +110,16 @@ export default function HeroUpload({ onFileSelect, onSampleSelect, errorMessage 
           </div>
 
           {/* Right Column: Drag & Drop Upload Card */}
-          <div className="lg:col-span-6">
+          <div className="relative lg:col-span-6">
+            {/* Winter Ambient Glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl opacity-80 blur-2xl"
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 20%, #E0F2FE 0%, transparent 55%), radial-gradient(circle at 85% 30%, #D1FAE5 0%, transparent 50%), radial-gradient(circle at 50% 90%, #FEF3C7 0%, transparent 55%)',
+              }}
+            />
             <div
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}

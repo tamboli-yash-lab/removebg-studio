@@ -1,6 +1,6 @@
 const DAILY_LIMIT = 5;
 const TTL_SECONDS = 86400; // 24 hours
-const DEFAULT_PROMO_CODES = 'POSTER24,INSTA50';
+const DEFAULT_PROMO_CODES = 'POSTER24,INSTA50,KARIGARVIP,XMAS24';
 
 function getClientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];

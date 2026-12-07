@@ -5,6 +5,9 @@ import HeroUpload from './components/HeroUpload';
 import CanvasEditor from './components/CanvasEditor';
 import PromoModal from './components/PromoModal';
 import Footer from './components/Footer';
+import SnowfallOverlay from './components/SnowfallOverlay';
+
+const SNOW_STORAGE_KEY = 'removebg_snow_enabled';
 
 export default function App() {
   const [originalImageUrl, setOriginalImageUrl] = useState(null);
@@ -16,6 +19,26 @@ export default function App() {
 
   const [quota, setQuota] = useState({ remaining: 5, limit: 5, unlimited: false });
   const [isPromoOpen, setIsPromoOpen] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SNOW_STORAGE_KEY);
+      return saved === null ? true : saved !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleToggleSnow = useCallback(() => {
+    setSnowEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SNOW_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const currentUrlRef = useRef(null);
   const activeRunIdRef = useRef(0);
@@ -198,10 +221,14 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <SnowfallOverlay active={snowEnabled && !isInEditor} />
+
       <Navbar
         quota={quota}
         onLogoClick={handleResetToUpload}
         onOpenPromo={() => setIsPromoOpen(true)}
+        snowEnabled={snowEnabled}
+        onToggleSnow={handleToggleSnow}
       />
 
       {isInEditor ? (
