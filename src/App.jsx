@@ -6,8 +6,10 @@ import CanvasEditor from './components/CanvasEditor';
 import PromoModal from './components/PromoModal';
 import Footer from './components/Footer';
 import SnowfallOverlay from './components/SnowfallOverlay';
+import LegalPage from './components/LegalPage';
 
 const SNOW_STORAGE_KEY = 'removebg_snow_enabled';
+const THEME_STORAGE_KEY = 'removebg-theme';
 
 export default function App() {
   const [originalImageUrl, setOriginalImageUrl] = useState(null);
@@ -27,6 +29,37 @@ export default function App() {
       return true;
     }
   });
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+  );
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      setPathname(path);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const handleToggleSnow = useCallback(() => {
     setSnowEnabled((prev) => {
@@ -218,20 +251,31 @@ export default function App() {
   }, []);
 
   const isInEditor = Boolean(originalImageUrl || isProcessing);
+  const isLegalRoute = pathname === '/privacy' || pathname === '/terms';
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-900">
-      <SnowfallOverlay active={snowEnabled && !isInEditor} />
+    <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-slate-900 transition-colors dark:bg-zinc-950 dark:text-slate-50">
+      <SnowfallOverlay active={snowEnabled && !isInEditor} theme={theme} />
 
       <Navbar
         quota={quota}
-        onLogoClick={handleResetToUpload}
+        onLogoClick={() => {
+          handleResetToUpload();
+          navigate('/');
+        }}
         onOpenPromo={() => setIsPromoOpen(true)}
         snowEnabled={snowEnabled}
         onToggleSnow={handleToggleSnow}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
-      {isInEditor ? (
+      {isLegalRoute ? (
+        <LegalPage
+          type={pathname === '/privacy' ? 'privacy' : 'terms'}
+          onBack={() => navigate('/')}
+        />
+      ) : isInEditor ? (
         <CanvasEditor
           originalImageUrl={originalImageUrl}
           autoCutBlob={autoCutBlob}
@@ -240,6 +284,7 @@ export default function App() {
           progress={progress}
           onResetToUpload={handleResetToUpload}
           onDownloadRequest={handleDownloadRequest}
+          theme={theme}
         />
       ) : (
         <HeroUpload
@@ -249,7 +294,7 @@ export default function App() {
         />
       )}
 
-      <Footer />
+      <Footer onNavigate={navigate} />
 
       <PromoModal
         isOpen={isPromoOpen}

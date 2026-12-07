@@ -16,6 +16,7 @@ import {
   Paintbrush,
   Loader2,
   MoveHorizontal,
+  Grid,
 } from 'lucide-react';
 
 const MAX_HISTORY = 20;
@@ -74,12 +75,14 @@ export default function CanvasEditor({
   progress,
   onResetToUpload,
   onDownloadRequest,
+  theme = 'light',
 }) {
   // Tool & UI state
   const [brushMode, setBrushMode] = useState('keep'); // 'keep' | 'erase'
   const [brushSize, setBrushSize] = useState(32);
   const [bgColor, setBgColor] = useState('transparent');
   const [customColor, setCustomColor] = useState('#10B981');
+  const [backdropMode, setBackdropMode] = useState(theme);
   const [zoomMode, setZoomMode] = useState('fit'); // 'fit' | 'actual'
   const [isComparing, setIsComparing] = useState(false);
   const [splitView, setSplitView] = useState(false);
@@ -116,6 +119,11 @@ export default function CanvasEditor({
     setCanUndo(historyIdxRef.current > 0);
     setCanRedo(historyIdxRef.current < historyRef.current.length - 1);
   }, []);
+
+  // Sync default canvas checkerboard backdrop when app theme changes
+  useEffect(() => {
+    setBackdropMode(theme);
+  }, [theme]);
 
   // Render composite onto displayCanvas
   const renderComposite = useCallback(() => {
@@ -490,10 +498,10 @@ export default function CanvasEditor({
         <button
           type="button"
           onClick={onResetToUpload}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-slate-800"
           aria-label="Upload a new image"
         >
-          <Upload className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          <Upload className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <span>New Image</span>
         </button>
 
@@ -510,8 +518,8 @@ export default function CanvasEditor({
             disabled={!canvasReady}
             className={`inline-flex select-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
               isComparing
-                ? 'border-blue-300 bg-blue-50 text-blue-700'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
             } disabled:opacity-50`}
             aria-label="Hold to compare with original image"
           >
@@ -526,8 +534,8 @@ export default function CanvasEditor({
             aria-pressed={splitView}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
               splitView
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
             } disabled:opacity-50`}
             aria-label="Toggle Before and After split view"
           >
@@ -537,9 +545,21 @@ export default function CanvasEditor({
 
           <button
             type="button"
+            onClick={() => setBackdropMode((m) => (m === 'light' ? 'dark' : 'light'))}
+            disabled={!canvasReady}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            aria-label="Toggle studio checkerboard backdrop"
+            title={backdropMode === 'dark' ? 'Switch to Light Grid' : 'Switch to Dark Grid'}
+          >
+            <Grid className="h-4 w-4" aria-hidden="true" />
+            <span>{backdropMode === 'dark' ? 'Dark Grid' : 'Light Grid'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setZoomMode((z) => (z === 'fit' ? 'actual' : 'fit'))}
             disabled={!canvasReady}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             aria-label={zoomMode === 'fit' ? 'Zoom to 100%' : 'Zoom to fit screen'}
           >
             {zoomMode === 'fit' ? (
@@ -565,34 +585,38 @@ export default function CanvasEditor({
             ref={containerRef}
             onPointerMove={splitView ? handleSplitPointerMove : undefined}
             onPointerUp={splitView ? handleSplitPointerUp : undefined}
-            className={`relative flex min-h-[380px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-xs sm:min-h-[480px] ${
+            className={`relative flex min-h-[380px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-xs sm:min-h-[480px] dark:border-white/10 dark:bg-slate-900/60 ${
               zoomMode === 'actual' ? 'overflow-auto' : 'overflow-hidden'
             }`}
           >
             {isProcessing || !canvasReady ? (
-              <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200/70">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-white/10">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400">
                   <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
                 </div>
                 <div className="w-full">
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-50">
                     {progress.stageText || 'Loading browser AI model...'}
                   </p>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
                       className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                       style={{ width: `${Math.max(8, progress.percent)}%` }}
                     />
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     Running 100% locally in your browser ({progress.percent}%)
                   </p>
                 </div>
               </div>
             ) : (
               <div
-                className={`relative inline-block overflow-hidden rounded-xl shadow-sm ring-1 ring-slate-200 ${
-                  bgColor === 'transparent' ? 'checkerboard-bg' : ''
+                className={`relative inline-block overflow-hidden rounded-xl shadow-sm ring-1 ring-slate-200 dark:ring-white/15 ${
+                  bgColor === 'transparent'
+                    ? backdropMode === 'dark'
+                      ? 'checkerboard-bg-dark'
+                      : 'checkerboard-bg'
+                    : ''
                 }`}
               >
                 <canvas
@@ -667,12 +691,14 @@ export default function CanvasEditor({
           </div>
         </div>
 
-        {/* Right Sidebar Controls */}
+        {/* Right Sidebar Floating Frosted-Glass Editor Dock */}
         <aside className="flex flex-col gap-4 lg:col-span-4">
           {/* Brush Toolbar Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-bold text-slate-900">Precision Keep &amp; Erase Brush</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-xs backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/85">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+              Precision Keep &amp; Erase Brush
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Paint to restore cut-out objects or erase extra background.
             </p>
 
@@ -685,12 +711,12 @@ export default function CanvasEditor({
                 aria-pressed={brushMode === 'keep'}
                 className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                   brushMode === 'keep'
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/30'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
                 } disabled:opacity-50`}
                 aria-label="Select Keep brush to restore pixels"
               >
-                <Paintbrush className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <Paintbrush className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>Keep</span>
               </button>
 
@@ -701,21 +727,21 @@ export default function CanvasEditor({
                 aria-pressed={brushMode === 'erase'}
                 className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                   brushMode === 'erase'
-                    ? 'border-rose-500 bg-rose-50 text-rose-700 ring-1 ring-rose-500/30'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-rose-500 bg-rose-50 text-rose-700 ring-1 ring-rose-500/30 dark:bg-rose-950/60 dark:text-rose-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
                 } disabled:opacity-50`}
                 aria-label="Select Erase brush to remove pixels"
               >
-                <Eraser className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                <Eraser className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                 <span>Erase</span>
               </button>
             </div>
 
             {/* Brush Size Slider */}
             <div className="mt-5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                 <label htmlFor="brush-size-slider">Brush Size</label>
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-800">
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                   {brushSize}px
                 </span>
               </div>
@@ -724,7 +750,7 @@ export default function CanvasEditor({
                   type="button"
                   onClick={() => setBrushSize((s) => Math.max(MIN_BRUSH, s - 5))}
                   disabled={!canvasReady || brushSize <= MIN_BRUSH}
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-slate-800"
                   aria-label="Decrease brush size"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -744,26 +770,32 @@ export default function CanvasEditor({
                   type="button"
                   onClick={() => setBrushSize((s) => Math.min(MAX_BRUSH, s + 5))}
                   disabled={!canvasReady || brushSize >= MAX_BRUSH}
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-slate-800"
                   aria-label="Increase brush size"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-400">
-                Tip: Use <kbd className="rounded border border-slate-200 px-1">[</kbd> and{' '}
-                <kbd className="rounded border border-slate-200 px-1">]</kbd> to resize,{' '}
-                <kbd className="rounded border border-slate-200 px-1">Ctrl+Z</kbd> to undo.
+              <p className="mt-1.5 text-[11px] text-slate-400 dark:text-slate-500">
+                Tip: Use{' '}
+                <kbd className="rounded border border-slate-200 px-1 dark:border-white/10">[</kbd>{' '}
+                and{' '}
+                <kbd className="rounded border border-slate-200 px-1 dark:border-white/10">]</kbd>{' '}
+                to resize,{' '}
+                <kbd className="rounded border border-slate-200 px-1 dark:border-white/10">
+                  Ctrl+Z
+                </kbd>{' '}
+                to undo.
               </p>
             </div>
 
             {/* History & Reset Controls */}
-            <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+            <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 dark:border-white/10">
               <button
                 type="button"
                 onClick={handleUndo}
                 disabled={!canUndo || !canvasReady}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
                 aria-label="Undo last brush stroke"
               >
                 <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -774,7 +806,7 @@ export default function CanvasEditor({
                 type="button"
                 onClick={handleRedo}
                 disabled={!canRedo || !canvasReady}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
                 aria-label="Redo brush stroke"
               >
                 <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -785,7 +817,7 @@ export default function CanvasEditor({
                 type="button"
                 onClick={handleResetToAutoCut}
                 disabled={!canvasReady}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
                 aria-label="Reset mask to automatic AI cutout"
                 title="Reset to Auto-Cut"
               >
@@ -796,8 +828,8 @@ export default function CanvasEditor({
           </div>
 
           {/* Background Swatches & Export Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-bold text-slate-900">Background</h2>
+          <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-xs backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/85">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">Background</h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {BG_SWATCHES.map((swatch) => {
                 const isSelected = bgColor === swatch.value;
@@ -811,12 +843,12 @@ export default function CanvasEditor({
                     aria-pressed={isSelected}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       isSelected
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
                     } disabled:opacity-50`}
                   >
                     <span
-                      className={`h-3.5 w-3.5 rounded-full border border-slate-300 ${
+                      className={`h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-white/20 ${
                         swatch.value === 'transparent' ? 'checkerboard-bg-sm' : ''
                       }`}
                       style={
@@ -833,8 +865,8 @@ export default function CanvasEditor({
               <label
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   !BG_SWATCHES.some((s) => s.value === bgColor)
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
                 aria-label="Pick a custom background color"
               >
@@ -874,7 +906,7 @@ export default function CanvasEditor({
                 href="https://poster-made.vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/50"
                 aria-label="Open in Poster Made in a new tab"
               >
                 <span>Open in Poster Made</span>

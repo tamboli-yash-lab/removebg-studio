@@ -16,6 +16,17 @@
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('removebg-theme');
+          var isDark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,7 +34,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-white text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <body class="bg-[#FAFAFA] text-slate-900 dark:bg-zinc-950 dark:text-slate-50 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/60 dark:selection:text-emerald-100">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

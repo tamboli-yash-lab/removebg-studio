@@ -15,8 +15,13 @@ function createFlake(width, height, randomY = false) {
   };
 }
 
-export default function SnowfallOverlay({ active }) {
+export default function SnowfallOverlay({ active, theme = 'light' }) {
   const canvasRef = useRef(null);
+  const themeRef = useRef(theme);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     if (!active) return;
@@ -54,6 +59,7 @@ export default function SnowfallOverlay({ active }) {
     const render = () => {
       tick += 1;
       ctx.clearRect(0, 0, width, height);
+      const isDark = themeRef.current === 'dark';
 
       for (let i = 0; i < flakes.length; i += 1) {
         const f = flakes[i];
@@ -69,17 +75,24 @@ export default function SnowfallOverlay({ active }) {
 
         const radius = f.size / 2;
 
-        // Soft ice-blue halo so flakes remain visible on light alabaster/white surfaces
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, radius + 0.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(148, 197, 238, ${f.opacity * 0.45})`;
-        ctx.fill();
+        if (isDark) {
+          // Crisp pure white snowflakes against dark obsidian canvas
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, f.opacity + 0.1)})`;
+          ctx.fill();
+        } else {
+          // Soft frosted ice-slate halo + subtle white highlight in Light Mode
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, radius + 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(148, 163, 184, ${f.opacity * 0.55})`;
+          ctx.fill();
 
-        // Crisp snow core
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+        }
       }
 
       animId = window.requestAnimationFrame(render);
